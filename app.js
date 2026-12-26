@@ -174,7 +174,7 @@ function itemDetail(item) {
     const pays = data.payments.filter((p) => p.item === item.key && p.y === Y && p.m === M), paid = sum(pays), total = sum(rows);
     d.replaceChildren(h("div", {}, h("h3", {}, `${item.name}　${Y}/${M}`),
       item.card && card("信用卡提前繳款", null,
-        row("明細總和", null, money(total)), row("已提前繳款", null, money(paid)), row("尚餘", null, money(total - paid, "out")),
+        row("明細總和", null, money(total)), row("已提前繳款", null, money(paid)), row("欠款", null, money(total - paid, "out")),
         pays.map((p) => row(p.date, "點一下刪除", money(p.amount), async () => { if (!confirm("刪除這筆繳款紀錄？")) return; data.payments = data.payments.filter((x) => x !== p); await commit(); draw(); })),
         h("div", { class: "acts" }, btn("新增繳款標記", () => {
           const a = input("text", Math.max(total - paid, 0), { inputmode: "numeric" }), dt = input("date", today());
