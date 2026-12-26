@@ -115,19 +115,19 @@ function entryForm(entry, preset) {
   const periodsBox = field("期數", periods); periodsBox.hidden = true;
   mode.onchange = () => (periodsBox.hidden = mode.value !== "split");
   const amount = input("text", e.amount, { inputmode: "numeric", required: true });
-  const name = input("text", e.name, { maxlength: 100, required: true });
+  const name = input("text", e.name, { maxlength: 100, placeholder: "可不填" });
   const date = input("date", e.date, { required: true });
   const cat = select([["", "未分類"], ...data.categories.map((c) => [c, c])], e.cat);
   sheet(entry ? "編輯明細" : "新增記帳", [
     field("類型", kind), field("掛帳月份", post), field("項目", item), !entry && field("記帳方式", mode), !entry && periodsBox,
-    field("金額", amount), field("名稱", name), field("交易日期", date), field("類別（支出用）", cat),
+    field("金額", amount), field("名稱（選填）", name), field("交易日期", date), field("類別（支出用）", cat),
   ], async () => {
     const [y, m] = post.value.split("-").map(Number), n = intOf(amount, "金額");
     if (!y || !m) throw new Error("請選掛帳月份");
     if (!data.years.includes(y)) throw new Error(`請先在設定新增 ${y} 年帳本`);
     if (!item.value) throw new Error("這個年度還沒有可用項目");
     const base = { kind: kind.value, item: item.value, name: name.value.trim(), cat: kind.value === "expense" ? cat.value : "" };
-    if (!base.name) throw new Error("請填名稱");
+    if (!base.name) base.name = base.cat || itemName(y, base.item);
     if (entry) Object.assign(entry, base, { amount: n, y, m, date: date.value });
     else if (mode.value === "fixed") {
       data.plans.push({ id: uid(), ...base, day: Number(date.value.slice(8)), start: ym(y, m), end: null, amounts: [{ from: ym(y, m), amount: n }], skip: [], over: {} });

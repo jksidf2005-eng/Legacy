@@ -1,5 +1,6 @@
 :root{--bg:#eef3f1;--card:#fff;--text:#23282d;--dim:#68727c;--line:#dde4e1;--accent:#0b5f54;--in:#0f766e;--out:#b3402e}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"PingFang TC","Noto Sans TC",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 header{background:#004f4f;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;max-width:640px;margin:auto}
