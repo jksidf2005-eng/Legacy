@@ -114,13 +114,13 @@ function entryForm(entry, preset) {
   const periods = input("number", 3, { min: 2, max: 60, inputmode: "numeric" });
   const periodsBox = field("期數", periods); periodsBox.hidden = true;
   mode.onchange = () => (periodsBox.hidden = mode.value !== "split");
-  const amount = input("text", e.amount, { inputmode: "numeric", required: true });
+  const amount = input("text", e.amount, { inputmode: "numeric", required: true, autofocus: !entry });
   const name = input("text", e.name, { maxlength: 100, placeholder: "可不填" });
   const date = input("date", e.date, { required: true });
   const cat = select([["", "未分類"], ...data.categories.map((c) => [c, c])], e.cat);
   sheet(entry ? "編輯明細" : "新增記帳", [
-    field("類型", kind), field("掛帳月份", post), field("項目", item), !entry && field("記帳方式", mode), !entry && periodsBox,
-    field("金額", amount), field("名稱（選填）", name), field("交易日期", date), field("類別（支出用）", cat),
+    field("金額", amount), field("類型", kind), field("掛帳月份", post), field("項目", item), !entry && field("記帳方式", mode), !entry && periodsBox,
+    field("名稱（選填）", name), field("交易日期", date), field("類別（支出用）", cat),
   ], async () => {
     const [y, m] = post.value.split("-").map(Number), n = intOf(amount, "金額");
     if (!y || !m) throw new Error("請選掛帳月份");
@@ -435,6 +435,13 @@ function reply(obj) {
     await store("data", data); await store("cfg", cfg);
     if (!data.years.includes(Y)) Y = Math.max(...data.years);
     render();
+    entryForm(); // open straight into quick entry
+    // Coming back after a minute or more also starts at quick entry.
+    let hiddenAt = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 60000 && !$("dlg").open) entryForm();
+    });
     navigator.storage?.persist?.();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
   } catch (e) {
