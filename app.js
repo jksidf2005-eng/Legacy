@@ -211,7 +211,7 @@ function monthPage() {
     ...["income", "expense"].map((s) => card(SECTIONS[s], null, itemsOf(Y, s).map((it) => {
       const total = sum(rows.filter((r) => r.kind === s && r.item === it.key));
       const paid = it.card ? sum(data.payments.filter((p) => p.item === it.key && p.y === Y && p.m === M)) : 0;
-      return row(it.name, it.card && `信用卡・尚餘 ${fmt(total - paid)}`, money(total), () => itemDetail(it));
+      return row(it.name, it.card && `信用卡・欠款 ${fmt(total - paid)}`, money(total), () => itemDetail(it));
     }))),
   ];
 }
